@@ -1,5 +1,4 @@
-Alunos: Jenifer Gomes Vasques
-        João Vitor Teixeira Costa
+Alunos: Jenifer Gomes Vasques, João Vitor Teixeira Costa
 
 # VulnCase — Gestão de achados, riscos e correções
 
