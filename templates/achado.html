@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sev, st %}
+{% block title %}Achado #{{ a.id }}{% endblock %}
+{% block content %}
+<div class="titulo-linha">
+  <div>
+    <p class="migalha"><a href="{{ url_for('ver_projeto', pid=a.projeto_id) }}">{{ a.projeto_nome }}</a> / Achado #{{ a.id }}</p>
+    <h1>{{ a.titulo }}</h1>
+  </div>
+  <div class="acoes">
+    <a class="btn sec" href="{{ url_for('editar_achado', aid=a.id) }}">Editar</a>
+    <form method="post" action="{{ url_for('excluir_achado', aid=a.id) }}" data-confirm="Excluir este achado?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn perigo" type="submit">Excluir</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel info">
+  <div><span class="rot">Severidade</span>{{ sev(a.severidade) }}</div>
+  <div><span class="rot">CVSS</span><span>{{ '%.1f'|format(a.cvss) if a.cvss is not none else '—' }}</span></div>
+  <div><span class="rot">Status</span>
+    <form method="post" action="{{ url_for('mudar_status', aid=a.id) }}" class="status-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <select name="status" class="auto-submit st-{{ status_classe(a.status) }}">
+        {% for s in STATUS %}<option {{ 'selected' if s == a.status }}>{{ s }}</option>{% endfor %}
+      </select>
+      <noscript><button type="submit">ok</button></noscript>
+    </form>
+  </div>
+  <div><span class="rot">Responsável</span><span>{{ a.responsavel or '—' }}</span></div>
+  <div><span class="rot">Origem</span><span>{{ a.origem }}</span></div>
+  <div><span class="rot">OWASP</span><span>{{ a.owasp or '—' }}</span></div>
+  <div><span class="rot">CWE</span><span>{% if a.cwe %}<a href="https://cwe.mitre.org/data/definitions/{{ a.cwe[4:] }}.html" target="_blank" rel="noopener noreferrer">{{ a.cwe }}</a>{% else %}—{% endif %}</span></div>
+  <div><span class="rot">Criado / atualizado</span><span>{{ a.criado_em }} · {{ a.atualizado_em }}</span></div>
+</div>
+
+<div class="grid2">
+  <div class="panel"><h2>Descrição</h2><p class="pre">{{ a.descricao or '—' }}</p></div>
+  <div class="panel destaque"><h2>Recomendação de correção</h2><p class="pre">{{ a.recomendacao or '—' }}</p></div>
+</div>
+<div class="panel"><h2>Evidência</h2><pre class="evidencia">{{ a.evidencia or '—' }}</pre></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar projeto' if editando else 'Novo projeto' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Editar projeto' if editando else 'Novo projeto' }}</h1>
+<form method="post" class="panel form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Nome do projeto *
+    <input name="nome" required maxlength="120" value="{{ p.nome or '' }}" placeholder="Ex.: Portal do Aluno">
+  </label>
+  <label>Ativo / alvo
+    <input name="ativo" maxlength="300" value="{{ p.ativo or '' }}" placeholder="Ex.: https://portal.exemplo.edu.br, 10.0.0.5, app Android">
+  </label>
+  <label>Responsável pelo projeto
+    <input name="responsavel" maxlength="120" value="{{ p.responsavel or '' }}">
+  </label>
+  <label>Descrição / escopo da análise
+    <textarea name="descricao" rows="4" maxlength="2000">{{ p.descricao or '' }}</textarea>
+  </label>
+  <div class="acoes">
+    <button class="btn" type="submit">Salvar</button>
+    <a class="btn sec" href="{{ url_for('ver_projeto', pid=p.id) if editando else url_for('listar_projetos') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

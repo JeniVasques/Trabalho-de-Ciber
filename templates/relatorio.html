@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sev, st %}
+{% block title %}Relatório – {{ p.nome }}{% endblock %}
+{% block content %}
+<div class="titulo-linha no-print">
+  <p class="migalha"><a href="{{ url_for('ver_projeto', pid=p.id) }}">← Voltar ao projeto</a></p>
+  <button class="btn" id="imprimir" type="button">Imprimir / salvar PDF</button>
+</div>
+
+<article class="relatorio">
+  <header>
+    <p class="muted">VulnCase · Relatório de achados de segurança</p>
+    <h1>{{ p.nome }}</h1>
+    <p><strong>Ativo / alvo:</strong> <span class="mono">{{ p.ativo or '—' }}</span><br>
+       <strong>Responsável:</strong> {{ p.responsavel or '—' }}<br>
+       <strong>Gerado em:</strong> {{ gerado_em }}</p>
+    {% if p.descricao %}<p class="pre">{{ p.descricao }}</p>{% endif %}
+  </header>
+
+  <h2>1. Resumo executivo</h2>
+  <p>Foram registrados <strong>{{ achados|length }}</strong> achados, dos quais <strong>{{ abertos|length }}</strong> seguem em aberto
+     ({{ por_sev['Crítica'] }} crítico(s) e {{ por_sev['Alta'] }} alto(s) no total).</p>
+  <div class="grid2">
+    <table>
+      <thead><tr><th>Severidade</th><th class="n">Qtde</th></tr></thead>
+      <tbody>{% for s, n in por_sev.items() %}<tr><td>{{ sev(s) }}</td><td class="n">{{ n }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <table>
+      <thead><tr><th>Status</th><th class="n">Qtde</th></tr></thead>
+      <tbody>{% for s, n in por_status.items() %}<tr><td>{{ st(s) }}</td><td class="n">{{ n }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+
+  <h2>2. Lista de achados</h2>
+  <table>
+    <thead><tr><th>#</th><th>Achado</th><th>Severidade</th><th class="n">CVSS</th><th>Status</th><th>Responsável</th></tr></thead>
+    <tbody>
+    {% for a in achados %}
+      <tr><td>{{ a.id }}</td><td>{{ a.titulo }}</td><td>{{ sev(a.severidade) }}</td>
+          <td class="n">{{ '%.1f'|format(a.cvss) if a.cvss is not none else '—' }}</td>
+          <td>{{ st(a.status) }}</td><td>{{ a.responsavel or '—' }}</td></tr>
+    {% else %}<tr><td colspan="6" class="vazio">Nenhum achado.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h2>3. Detalhamento</h2>
+  {% for a in achados %}
+  <section class="achado-rel">
+    <h3>#{{ a.id }} · {{ a.titulo }} {{ sev(a.severidade) }}</h3>
+    <p class="muted">{{ a.origem }}{% if a.owasp %} · {{ a.owasp }}{% endif %}{% if a.cwe %} · {{ a.cwe }}{% endif %}
+       · Status: {{ a.status }}{% if a.responsavel %} · Resp.: {{ a.responsavel }}{% endif %}</p>
+    {% if a.descricao %}<h4>Descrição</h4><p class="pre">{{ a.descricao }}</p>{% endif %}
+    {% if a.evidencia %}<h4>Evidência</h4><pre class="evidencia">{{ a.evidencia }}</pre>{% endif %}
+    {% if a.recomendacao %}<h4>Recomendação</h4><p class="pre">{{ a.recomendacao }}</p>{% endif %}
+  </section>
+  {% endfor %}
+</article>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Erro {{ codigo }}{% endblock %}
+{% block content %}
+<div class="panel vazio">
+  <h1>Erro {{ codigo }}</h1>
+  <p>{{ 'Página ou registro não encontrado.' if codigo == 404 else (mensagem or 'Requisição inválida.') }}</p>
+  <p><a href="{{ url_for('dashboard') }}">Voltar ao painel</a></p>
+</div>
+{% endblock %}

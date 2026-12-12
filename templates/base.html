@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}VulnCase{% endblock %} · VulnCase</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar no-print">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="logo">◆</span> VulnCase</a>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'ativo' if request.endpoint == 'dashboard' }}">Painel</a>
+      <a href="{{ url_for('listar_projetos') }}" class="{{ 'ativo' if request.endpoint and 'projeto' in request.endpoint }}">Projetos</a>
+      <a href="{{ url_for('listar_achados') }}" class="{{ 'ativo' if request.endpoint and 'achado' in request.endpoint }}">Achados</a>
+      <a class="btn" href="{{ url_for('novo_achado') }}">+ Novo achado</a>
+    </nav>
+  </header>
+  <main>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }} no-print">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

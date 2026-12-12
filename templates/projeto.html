@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sev, st %}
+{% block title %}{{ p.nome }}{% endblock %}
+{% block content %}
+<div class="titulo-linha">
+  <div>
+    <p class="migalha"><a href="{{ url_for('listar_projetos') }}">Projetos</a> /</p>
+    <h1>{{ p.nome }}</h1>
+  </div>
+  <div class="acoes">
+    <a class="btn" href="{{ url_for('novo_achado', projeto=p.id) }}">+ Achado</a>
+    <a class="btn sec" href="{{ url_for('relatorio', pid=p.id) }}">Relatório</a>
+    <a class="btn sec" href="{{ url_for('editar_projeto', pid=p.id) }}">Editar</a>
+    <form method="post" action="{{ url_for('excluir_projeto', pid=p.id) }}" data-confirm="Excluir o projeto e TODOS os seus achados?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn perigo" type="submit">Excluir</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel info">
+  <div><span class="rot">Ativo / alvo</span><span class="mono">{{ p.ativo or '—' }}</span></div>
+  <div><span class="rot">Responsável</span><span>{{ p.responsavel or '—' }}</span></div>
+  <div><span class="rot">Cadastrado em</span><span>{{ p.criado_em }}</span></div>
+  {% if p.descricao %}<div class="largo"><span class="rot">Escopo</span><span class="pre">{{ p.descricao }}</span></div>{% endif %}
+</div>
+
+<div class="panel">
+  <h2>Achados ({{ achados|length }})</h2>
+  {% if achados %}
+  <table>
+    <thead><tr><th>#</th><th>Achado</th><th>Origem</th><th>Severidade</th><th class="n">CVSS</th><th>Responsável</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for a in achados %}
+      <tr>
+        <td class="muted">{{ a.id }}</td>
+        <td><a href="{{ url_for('ver_achado', aid=a.id) }}">{{ a.titulo }}</a>
+          {% if a.cwe %}<span class="tag">{{ a.cwe }}</span>{% endif %}</td>
+        <td class="muted">{{ a.origem }}</td>
+        <td>{{ sev(a.severidade) }}</td>
+        <td class="n">{{ '%.1f'|format(a.cvss) if a.cvss is not none else '—' }}</td>
+        <td>{{ a.responsavel or '—' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('mudar_status', aid=a.id) }}" class="status-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="voltar" value="projeto">
+            <select name="status" class="auto-submit st-{{ status_classe(a.status) }}">
+              {% for s in STATUS %}<option {{ 'selected' if s == a.status }}>{{ s }}</option>{% endfor %}
+            </select>
+            <noscript><button type="submit">ok</button></noscript>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vazio">Nenhum achado registrado. <a href="{{ url_for('novo_achado', projeto=p.id) }}">Registrar o primeiro</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

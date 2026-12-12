@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sev, st %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+<div class="titulo-linha">
+  <h1>Postura de segurança</h1>
+  <a class="btn sec" href="{{ url_for('exportar_csv') }}">Exportar CSV</a>
+</div>
+
+<section class="cards">
+  <div class="card"><span class="num">{{ kpis.total }}</span><span class="rot">Achados registrados</span></div>
+  <div class="card"><span class="num">{{ kpis.abertos }}</span><span class="rot">Em aberto</span></div>
+  <div class="card alerta"><span class="num">{{ kpis.graves }}</span><span class="rot">Críticos e altos em aberto</span></div>
+  <div class="card ok"><span class="num">{{ kpis.pct }}%</span><span class="rot">Corrigidos</span></div>
+</section>
+
+<section class="grid3">
+  <div class="panel"><h2>Abertos por severidade</h2><div class="chart"><canvas id="chSev"></canvas></div></div>
+  <div class="panel"><h2>Achados por status</h2><div class="chart"><canvas id="chStatus"></canvas></div></div>
+  <div class="panel"><h2>Abertos por origem</h2><div class="chart"><canvas id="chOrigem"></canvas></div></div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <h2>Prioridades de correção</h2>
+    {% if prioridades %}
+    <table>
+      <thead><tr><th>Achado</th><th>Projeto</th><th>Severidade</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for a in prioridades %}
+        <tr>
+          <td><a href="{{ url_for('ver_achado', aid=a.id) }}">{{ a.titulo }}</a></td>
+          <td class="muted">{{ a.projeto_nome }}</td>
+          <td>{{ sev(a.severidade) }}</td>
+          <td>{{ st(a.status) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vazio">Nenhum achado em aberto. 🎉</p>{% endif %}
+  </div>
+  <div class="panel">
+    <h2>Projetos</h2>
+    {% if projetos %}
+    <table>
+      <thead><tr><th>Projeto</th><th class="n">Total</th><th class="n">Abertos</th><th class="n">Crít./Altos</th></tr></thead>
+      <tbody>
+      {% for p in projetos %}
+        <tr>
+          <td><a href="{{ url_for('ver_projeto', pid=p.id) }}">{{ p.nome }}</a></td>
+          <td class="n">{{ p.total }}</td>
+          <td class="n">{{ p.abertos or 0 }}</td>
+          <td class="n">{% if p.graves %}<strong class="txt-critica">{{ p.graves }}</strong>{% else %}0{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vazio">Nenhum projeto ainda. <a href="{{ url_for('novo_projeto') }}">Cadastre o primeiro</a>.</p>{% endif %}
+  </div>
+</section>
+
+<script type="application/json" id="dados-graficos">{{ graficos|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

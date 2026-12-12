@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar achado' if editando else 'Novo achado' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Editar achado #' ~ a.id if editando else 'Registrar achado' }}</h1>
+<form method="post" class="panel form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <div class="linha2">
+    <label>Projeto *
+      <select name="projeto_id" required>
+        <option value="">Selecione…</option>
+        {% for p in projetos %}<option value="{{ p.id }}" {{ 'selected' if a.projeto_id == p.id }}>{{ p.nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Origem da análise *
+      <select name="origem" required>
+        {% for o in ORIGENS %}<option {{ 'selected' if a.origem == o }}>{{ o }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label>Título *
+    <input name="titulo" required maxlength="200" value="{{ a.titulo or '' }}" placeholder="Ex.: XSS refletido no campo de busca">
+  </label>
+
+  <div class="linha3">
+    <label>CVSS (0–10)
+      <input name="cvss" id="cvss" inputmode="decimal" value="{{ a.cvss if a.cvss is not none else '' }}" placeholder="Ex.: 7.5">
+      <small>Preencher sugere a severidade automaticamente.</small>
+    </label>
+    <label>Severidade *
+      <select name="severidade" id="severidade" required>
+        {% for s in SEVERIDADES %}<option {{ 'selected' if a.severidade == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Status *
+      <select name="status" required>
+        {% for s in STATUS %}<option {{ 'selected' if a.status == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="linha3">
+    <label>Categoria OWASP Top 10
+      <select name="owasp">
+        <option value="">—</option>
+        {% for o in OWASP_TOP10 %}<option {{ 'selected' if a.owasp == o }}>{{ o }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>CWE
+      <input name="cwe" maxlength="20" value="{{ a.cwe or '' }}" placeholder="Ex.: CWE-79">
+    </label>
+    <label>Responsável pela correção
+      <input name="responsavel" maxlength="120" value="{{ a.responsavel or '' }}">
+    </label>
+  </div>
+
+  <label>Descrição do problema
+    <textarea name="descricao" rows="4" placeholder="O que foi encontrado, onde e qual o impacto.">{{ a.descricao or '' }}</textarea>
+  </label>
+  <label>Evidência
+    <textarea name="evidencia" rows="4" class="mono" placeholder="Requisição/resposta, payload, saída do nmap, trecho de código…">{{ a.evidencia or '' }}</textarea>
+  </label>
+  <label>Recomendação de correção
+    <textarea name="recomendacao" rows="4" placeholder="Como corrigir e como validar a correção.">{{ a.recomendacao or '' }}</textarea>
+  </label>
+
+  {% if duplicado %}
+  <label class="check aviso-box">
+    <input type="checkbox" name="confirmar_duplicado" value="1">
+    Sei que já existe o achado <a href="{{ url_for('ver_achado', aid=duplicado) }}">#{{ duplicado }}</a> parecido e quero registrar mesmo assim.
+  </label>
+  {% endif %}
+
+  <div class="acoes">
+    <button class="btn" type="submit">Salvar</button>
+    <a class="btn sec" href="{{ url_for('ver_achado', aid=a.id) if editando else url_for('listar_achados') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
