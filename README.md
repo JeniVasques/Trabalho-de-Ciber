@@ -1,3 +1,6 @@
+Alunos: Jenifer Gomes Vasques
+        João Vitor Teixeira Costa
+
 # VulnCase — Gestão de achados, riscos e correções
 
 Protótipo funcional da **Trilha 3 — VulnCase** do Projeto Integrador (Segurança Aplicada e Privacidade).
